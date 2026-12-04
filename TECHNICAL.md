@@ -600,7 +600,7 @@ guard would pass on a wrecked index.
 ## Schema Pin (R1)
 
 `integrity.check()` reads the index's `schema_versions` row and compares it to
-`codegraph_schema_version` in the registry (currently `8`). Mismatch, or a pin
+`codegraph_schema_version` in the registry (currently `17`). Mismatch, or a pin
 with no row present, is **blocking** — codegraph's SQLite layout is an internal
 contract, so a renamed column would make the closure query return wrong rows
 rather than error. No pin in the registry downgrades to a warning that names the
