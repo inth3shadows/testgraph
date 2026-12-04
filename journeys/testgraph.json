@@ -4,7 +4,7 @@
   "approved": true,
   "proposed_by": "hand-authored",
   "codegraph_schema_version": 17,
-  "codegraph_extraction_version": 28,
+  "codegraph_extraction_version": 31,
   "spot_checks": {
     "append": {
       "min_caller_edges": 5,

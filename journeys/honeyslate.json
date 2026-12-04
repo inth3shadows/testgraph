@@ -7,7 +7,11 @@
     "frontend: src/routes/** (+layout.js, +layout.svelte, gantt/+page.svelte, login/+page.svelte), service-worker.js, playwright.config.js, svelte.config.js, vite.config.js — 8 files. TECHNICAL.md states no journey has a frontend entry point, so a frontend change is visible only where it reaches a backend entry."
   ],
   "approved": true,
-  "e2e": {"runner": "playwright", "cwd": "frontend", "config": "playwright.real.config.js"},
+  "e2e": {"runner": "playwright", "cwd": "frontend", "config": "playwright.real.config.js",
+          "env_script": "frontend/e2e/real/env.sh",
+          "links": ["frontend/node_modules"],
+          "env_paths": {"HONEYSLATE_PY": "backend/.venv/bin/python"},
+          "vite_cache": "frontend/.vite/tg-e2e"},
   "journeys": {
     "J1": {
       "name": "submit task",
@@ -131,7 +135,7 @@
     }
   },
   "codegraph_schema_version": 17,
-  "codegraph_extraction_version": 28,
+  "codegraph_extraction_version": 31,
   "spot_checks": {
     "get_settings": {
       "min_caller_edges": 10,
