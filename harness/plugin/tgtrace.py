@@ -125,6 +125,15 @@ def _profile(frame, event, arg):
 
 
 def _start_profile():
+    # One profiler slot before 3.12: replacing tgtrace_asgi's tracer in the
+    # same process would silently empty its trace (#157 review R3-2). Only that
+    # one is refused: any other profiler (cProfile) is replaced, as before.
+    for installed in (sys.getprofile(), threading.getprofile()):
+        if (getattr(installed, "__module__", None) or "").endswith("tgtrace_asgi"):
+            raise RuntimeError(
+                "tgtrace: tgtrace_asgi's tracer is already installed in this "
+                "process; on Python < 3.12 only one profiler can run."
+            )
     sys.setprofile(_profile)
     # sys.setprofile only covers the CALLING thread; the 3.12+ monitoring
     # backend is interpreter-wide, this one is not. Without this, on 3.11 a
