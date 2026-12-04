@@ -21,6 +21,8 @@ class PluginPackaging(unittest.TestCase):
             "harness/plugin/tgtrace.py": "testgraph/_plugin/tgtrace.py",
             # the Vitest setup file (#122) ships beside it; plugin_dir finds both
             "harness/plugin/tgtrace-vitest.ts": "testgraph/_plugin/tgtrace-vitest.ts",
+            # the ASGI wrapper for e2e traces (#157) ships beside them
+            "harness/plugin/tgtrace_asgi.py": "testgraph/_plugin/tgtrace_asgi.py",
         })
         for src in inc:
             self.assertTrue(os.path.isfile(os.path.join(ROOT, src)), src)
