@@ -41,7 +41,7 @@ PRODUCT_EXT = (".py", ".js", ".jsx", ".mjs", ".cjs", ".ts", ".tsx", ".mts",
 # Type declarations carry no runtime behavior and have no nodes, so seeding them
 # cannot help; after #29 an extension-accepted file with no nodes degrades the
 # whole answer to "test everything", so admitting them would be actively worse.
-DECLARATION_EXT = (".d.ts", ".d.mts", ".d.cts")
+DECLARATION_EXT = (".d.ts", ".d.mts", ".d.cts", ".pyi")
 
 # How many paths one warning names before "… N more" (#136).
 MAX_LISTED = 5
@@ -81,7 +81,7 @@ def _exemption(path):
     parts = path.split("/")
     if TEST_DIRS.intersection(parts[:-1]):
         return "test"
-    if path.endswith(DECLARATION_EXT):
+    if path.endswith(DECLARATION_EXT) or parts[-1] == "py.typed":
         return "type declaration"
     stem, ext = os.path.splitext(parts[-1])
     if (path.endswith(DOC_EXT) or (len(parts) > 1 and parts[0] in DOC_DIRS)
