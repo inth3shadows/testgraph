@@ -170,6 +170,7 @@ def check(conn, repo_root, spot_checks, pending_max=0, schema_pin=None,
     #    locked database, so the mid-resolution guard stopped running with no
     #    trace (issue #110). The layout is read from the schema, not inferred
     #    from sqlite's error wording.
+    schema_matches = schema_pin is not None and found == schema_pin
     try:
         columns = {r[1] for r in conn.execute("PRAGMA table_info(unresolved_refs)")}
         if not columns:
@@ -192,12 +193,16 @@ def check(conn, repo_root, spot_checks, pending_max=0, schema_pin=None,
             f"pending-refs check failed ({type(e).__name__}: {e}) — "
             f"cannot tell whether the index is mid-resolution"
         )
+        if schema_matches:
+            blocking.append(
+                "Cannot verify the pending-ref limit — retry when the index is readable"
+            )
     # A missing table or column is an older schema only when the schema is
     # unpinned or differs from the pin. When the pin MATCHES, the index claims
     # a layout that has them, so it is broken: block. A warning would not do —
     # it only demotes an EMPTY answer to UNKNOWN, and a non-empty one would
     # still read as confident.
-    if missing and schema_pin is not None and found == schema_pin:
+    if missing and schema_matches:
         blocking.append(
             f"index has {missing} although its schema matches the pin "
             f"({schema_pin}) — the index is incomplete; rebuild it with "
