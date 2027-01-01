@@ -41,6 +41,10 @@ A measurement, not a test — it needs a real index and CI has no codegraph, the
 same reason `accuracy.py` and `seed_regressions.py` live here rather than in
 `tests/`.
 
+Exit 1 if the real invocation fails or records no named symbols. In either
+case `--json` sets `no_measurement` to true; an empty `real_only` alone
+does not mean the two traces were compared.
+
 Usage:
     python3 harness/unit_vs_journey.py --repo <path> --trace <tgtrace.json> \
         [--journey J2] [--db PATH] [--registry PATH] [--base HEAD~1] [--json]
@@ -261,6 +265,7 @@ def main(argv=None):
     except Exception as exc:                       # noqa: BLE001 - reported
         real, error = set(), f"{type(exc).__name__}: {exc}"
     real = _named(real)
+    no_measurement = not real
 
     if args.json:
         print(json.dumps({
@@ -270,11 +275,12 @@ def main(argv=None):
             "real": sorted(map(list, real)),
             "real_only": sorted(map(list, real - unit)),
             "unit_only": sorted(map(list, unit - real)),
+            "no_measurement": no_measurement,
             "error": error,
         }, indent=1, sort_keys=True))
     else:
         print(render(args.journey, unit, real, covering, error))
-    return 0 if not error else 1
+    return 1 if no_measurement else 0
 
 
 if __name__ == "__main__":
